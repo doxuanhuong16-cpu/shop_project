@@ -1,36 +1,38 @@
-import { useEffect, useState } from "react";
-import heroImg from "./assets/hero.png";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
-import "./App.css";
 import Home from "./pages/Home.jsx";
 import Cart from "./pages/Cart.jsx";
 import Login from "./pages/Login.jsx";
 import ProductDetail from "./pages/ProductDetail.jsx";
-import { Routes, Route } from "react-router-dom";
-import { use } from "react";
+import { Link, Navigate, Routes, Route } from "react-router-dom";
+import MainLayout from "./layouts/MainLayout.jsx";
+
+import { useAuth } from "./contexts/AuthContext.jsx";
 
 function App() {
-  const [cart, setCart] = useState(() => {
-    const saveCart = localStorage.getItem("cart");
-    return saveCart ? JSON.parse(saveCart) : [];
-  });
-
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
+  const { username, logout } = useAuth();
   return (
     <Routes>
-      <Route path="/" element={<Home></Home>}></Route>
-      <Route
-        path="/products/:id"
-        element={<ProductDetail cart={cart} setCart={setCart}></ProductDetail>}
-      ></Route>
-      <Route path="/login" element={<Login></Login>}></Route>
-      <Route
-        path="/cart"
-        element={<Cart cart={cart} setCart={setCart}></Cart>}
-      ></Route>
+      <Route element={<MainLayout username={username} onLogout={logout} />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path="/cart" element={<Cart />} />
+
+        <Route
+          path="/login"
+          element={username ? <Navigate to="/" replace /> : <Login />}
+        />
+
+        <Route
+          path="*"
+          element={
+            <main className="p-8 text-center">
+              <h1 className="text-3xl font-bold">404 - Không tìm thấy trang</h1>
+              <Link to="/" className="mt-4 inline-block text-[#EE4D2D]">
+                Về trang chủ
+              </Link>
+            </main>
+          }
+        />
+      </Route>
     </Routes>
   );
 }
